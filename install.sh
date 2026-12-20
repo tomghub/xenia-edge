@@ -71,3 +71,6 @@ echo "Installed:"
 echo "  Service: $SERVICE_DEST"
 echo "  Updater: $UPDATER_DEST"
 echo "  Port:    $PORT_DEST"
+
+# reload gamelist.xml
+curl -s --max-time 2 http://127.0.0.1:1234/reloadgames >/dev/null 2>&1 || true
