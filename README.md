@@ -8,4 +8,4 @@
 This is just a very simple script to replace xenia edge binary after start with the version from dcwestra because official version still has performance problems in Batocera.
 </p>
 
-<p>You just need to download install.sh in any folder, chmod +x and execute it. It will download actual binary from dcwestra and create a service in Batocera.</p>
+<p>You just need to download install.sh in any folder, chmod +x and execute it. It will download actual binary from dcwestra and create a service in Batocera. It will also create an auto-updater under ports.</p>
