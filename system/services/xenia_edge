@@ -1,0 +1,2 @@
+#replace builtin xenia_edge version
+cp -f /userdata/system/add-ons/xenia_edge /usr/bin/xenia-edge && chmod +x /usr/bin/xenia-edge/xenia_edge
