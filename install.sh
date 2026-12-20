@@ -16,8 +16,72 @@ PORT_URL="$RAW_BASE/roms/ports/Xenia-Edge%20Updater.sh"
 PORT_DIR="/userdata/roms/ports"
 PORT_DEST="$PORT_DIR/Xenia-Edge Updater.sh"
 
+DEST_BIN="/userdata/system/add-ons/xenia_edge"
+USR_DIR="/usr/bin/xenia-edge"
+USR_BIN="$USR_DIR/xenia_edge"
+
+ACTION="${1:-${INSTALL_ACTION:-install}}"
 START_SERVICE=${START_SERVICE:-0}
+CLEAN_BACKUPS=${CLEAN_BACKUPS:-0}
 STAMP=$(date +%Y%m%d-%H%M%S)
+
+refresh_ports_gamelist() {
+  echo "Reloading EmulationStation gamelists..."
+  curl -s --max-time 2 http://127.0.0.1:1234/reloadgames >/dev/null 2>&1 || true
+}
+
+remove_usr_binary() {
+  if [ ! -e "$USR_BIN" ] && [ ! -d "$USR_DIR" ]; then
+    return 0
+  fi
+
+  echo "Removing system binary directory $USR_DIR..."
+  REMOTED_RW=0
+  if ! rm -rf "$USR_DIR" 2>/dev/null; then
+    mount -o remount,rw /
+    REMOTED_RW=1
+    rm -rf "$USR_DIR"
+  fi
+
+  if [ "$REMOTED_RW" -eq 1 ]; then
+    mount -o remount,ro / || true
+  fi
+}
+
+uninstall_xenia_edge() {
+  echo "Uninstalling xenia-edge components..."
+
+  if command -v batocera-services >/dev/null 2>&1; then
+    batocera-services stop "$SERVICE_NAME" >/dev/null 2>&1 || true
+    batocera-services disable "$SERVICE_NAME" >/dev/null 2>&1 || true
+  fi
+
+  rm -f "$SERVICE_DEST" "$UPDATER_DEST" "$PORT_DEST" "$DEST_BIN"
+
+  if [ "$CLEAN_BACKUPS" = 1 ]; then
+    rm -f "$SERVICE_DEST".bak-* "$UPDATER_DEST".bak-* "$PORT_DEST".bak-* "$DEST_BIN".bak-*
+    echo "Removed backup files."
+  fi
+
+  remove_usr_binary
+  refresh_ports_gamelist
+
+  echo "Uninstall complete."
+}
+
+case "$ACTION" in
+  uninstall|remove)
+    uninstall_xenia_edge
+    exit 0
+    ;;
+  install)
+    ;;
+  *)
+    echo "Usage: $0 [install|uninstall]" >&2
+    exit 1
+    ;;
+esac
+
 TMP=$(mktemp -d /userdata/system/.xenia-edge-inst.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -66,11 +130,9 @@ fi
 
 echo "Running updater..."
 sh "$UPDATER_DEST"
+refresh_ports_gamelist
 
 echo "Installed:"
 echo "  Service: $SERVICE_DEST"
 echo "  Updater: $UPDATER_DEST"
 echo "  Port:    $PORT_DEST"
-
-# reload gamelist.xml
-curl -s --max-time 2 http://127.0.0.1:1234/reloadgames >/dev/null 2>&1 || true
