@@ -8,4 +8,4 @@
 This is just a very simple script to replace xenia edge binary after start with the version from dcwestra because official version still has performance problems in Batocera.
 </p>
 
-<p>You just need to copy system/services/xenia_edge to your userdata folder and enable the service in GUI. Also you need to copy xenia_edge binary from dcwestra to /userdata/system/add-ons.</p>
+<p>You just need to copy system/services/xenia_edge to your userdata folder, chmod +x and enable the service in GUI. Also you need to copy xenia_edge binary from dcwestra to /userdata/system/add-ons.</p>
