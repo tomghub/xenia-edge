@@ -70,15 +70,11 @@ uninstall_xenia_edge() {
 }
 
 case "$ACTION" in
-  uninstall|remove)
+  --uninstall|-u|uninstall|remove)
     uninstall_xenia_edge
     exit 0
     ;;
-  install)
-    ;;
   *)
-    echo "Usage: $0 [install|uninstall]" >&2
-    exit 1
     ;;
 esac
 
