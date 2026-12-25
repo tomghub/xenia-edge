@@ -25,6 +25,11 @@ START_SERVICE=${START_SERVICE:-0}
 CLEAN_BACKUPS=${CLEAN_BACKUPS:-0}
 STAMP=$(date +%Y%m%d-%H%M%S)
 
+ver=$(awk -F= '/^VERSION=/{gsub(/[^0-9]/,"",$2); print $2}' /etc/os-release)
+grep -qi 'batocera' /etc/os-release && [ "${ver:-0}" -ge 44 ] || {
+    echo "Batocera 44+ required." >&2; exit 1
+}
+
 refresh_ports_gamelist() {
   echo "Reloading EmulationStation gamelists..."
   curl -s --max-time 2 http://127.0.0.1:1234/reloadgames >/dev/null 2>&1 || true
